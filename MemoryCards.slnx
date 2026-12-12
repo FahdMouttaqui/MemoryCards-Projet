@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MemoryCards/MemoryCards.vcxproj" Id="288844f2-9c33-4758-9515-78643dca2ecf" />
+</Solution>
