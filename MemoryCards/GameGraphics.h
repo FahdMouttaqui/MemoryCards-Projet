@@ -23,7 +23,7 @@ public:
 
     std::string message;
 
-    GameGraphics(int mode);
+    GameGraphics();
     ~GameGraphics();
 
     void run();

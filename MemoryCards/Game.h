@@ -8,24 +8,14 @@ class Game
 {
 public:
     Board* board;
-    Player** players;
-
-    int nbPlayers;
-    int currentPlayer;
+    Player* player;
     int totalPairs;
     int foundPairs;
-    int mode;
-
-    Game(int rows, int cols, int m);
-
+    Game(int rows, int cols);
     void initializePlayers();
     void initializeBoard();
-
     void playTurn();
     int calculatePoints(Card* c);
-
-    void changeTurn();
     void start();
-
     ~Game();
 };

@@ -9,44 +9,26 @@
 
 using namespace std;
 
-Game::Game(int rows, int cols, int m)
+Game::Game(int rows, int cols)
 {
     board = new Board(rows, cols);
 
-    mode = m;
-    currentPlayer = 0;
+    player = nullptr;
+
     foundPairs = 0;
     totalPairs = (rows * cols) / 2;
-
-    if (mode == 1)
-        nbPlayers = 1;
-    else
-        nbPlayers = 2;
-
-    players = new Player * [nbPlayers];
-
-    for (int i = 0; i < nbPlayers; i++)
-        players[i] = nullptr;
 }
 
 void Game::initializePlayers()
 {
-    string name;
-
-    for (int i = 0; i < nbPlayers; i++)
-    {
-        cout << "Enter name of Player " << i + 1 << ": ";
-        cin >> name;
-
-        players[i] = new Player(name);
-    }
+    player = new Player("Player 1");
 }
 
 void Game::initializeBoard()
 {
-    string characters[] = {"Mario", "Luigi", "Sonic", "Link", "Kirby"};
+    string characters[] = { "Mario", "Luigi", "Sonic", "Link", "Kirby" };
 
-    string symbols[] = {"*", "#", "@", "$", "%"};
+    string symbols[] = { "*", "#", "@", "$", "%" };
 
     for (int i = 0; i < totalPairs; i++)
     {
@@ -90,19 +72,12 @@ int Game::calculatePoints(Card* c)
     return 0;
 }
 
-void Game::changeTurn()
-{
-    currentPlayer = (currentPlayer + 1) % nbPlayers;
-}
-
-
 void Game::playTurn()
 {
     int first, second;
 
     cout << "\n================================" << endl;
-    cout << "Current player: "
-        << players[currentPlayer]->name << endl;
+    cout << "Player: " << player->name << endl;
 
     board->display();
 
@@ -146,9 +121,9 @@ void Game::playTurn()
 
         int points = calculatePoints(board->cards[first]);
 
-        players[currentPlayer]->addPoint(points);
+        player->addPoint(points);
 
-        cout << players[currentPlayer]->name
+        cout << player->name
             << " earned " << points << " points!" << endl;
 
         foundPairs++;
@@ -166,11 +141,8 @@ void Game::playTurn()
 
         board->hideCard(first);
         board->hideCard(second);
-
-        changeTurn();
     }
 }
-
 
 void Game::start()
 {
@@ -190,32 +162,13 @@ void Game::start()
 
     cout << "\n========== GAME OVER ==========" << endl;
 
-    for (int i = 0; i < nbPlayers; i++)
-        players[i]->display();
+    player->display();
 
-    if (nbPlayers == 2)
-    {
-        if (players[0]->score > players[1]->score)
-            cout << players[0]->name << " WINS!" << endl;
-
-        else if (players[1]->score > players[0]->score)
-            cout << players[1]->name << " WINS!" << endl;
-
-        else
-            cout << "DRAW!" << endl;
-    }
-    else
-    {
-        cout << "Congratulations! You completed the game!" << endl;
-    }
+    cout << "Congratulations! You completed the game!" << endl;
 }
 
 Game::~Game()
 {
     delete board;
-
-    for (int i = 0; i < nbPlayers; i++)
-        delete players[i];
-
-    delete[] players;
+    delete player;
 }

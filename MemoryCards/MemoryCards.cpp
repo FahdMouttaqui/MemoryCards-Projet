@@ -2,7 +2,7 @@
 
 int main()
 {
-    GameGraphics graphics(1);
+    GameGraphics graphics;
 
     graphics.run();
 

@@ -10,10 +10,10 @@
 
 using namespace std;
 
-GameGraphics::GameGraphics(int mode)
-    : window(sf::VideoMode({900u, 750u}), "Memory Cards")
+GameGraphics::GameGraphics()
+    : window(sf::VideoMode({ 900u, 750u }), "Memory Cards")
 {
-    game = new Game(4, 4, mode);
+    game = new Game(4, 4);
 
     firstCard = -1;
     secondCard = -1;
@@ -27,11 +27,8 @@ GameGraphics::GameGraphics(int mode)
         "C:/Windows/Fonts/arial.ttf"
     );
 
-    // Initialize players without console input.
-    game->players[0] = new Player("Player 1");
-
-    if (mode == 2)
-        game->players[1] = new Player("Player 2");
+    // Initialize the single player.
+    game->initializePlayers();
 
     // Create and shuffle cards.
     game->initializeBoard();
@@ -123,7 +120,7 @@ void GameGraphics::drawCard(int index, float x, float y)
     else
     {
         drawText("?", x + 65.f, y + 30.f, 35,
-                 sf::Color::White);
+            sf::Color::White);
     }
 }
 
@@ -174,7 +171,7 @@ void GameGraphics::handleClick(int x, int y)
 
                     int points = game->calculatePoints(c);
 
-                    game->players[game->currentPlayer]->addPoint(points);
+                    game->player->addPoint(points);
 
                     game->foundPairs++;
 
@@ -184,7 +181,10 @@ void GameGraphics::handleClick(int x, int y)
                     secondCard = -1;
 
                     if (game->foundPairs == game->totalPairs)
+                    {
                         gameOver = true;
+                        message = "You found all pairs!";
+                    }
                 }
                 else
                 {
@@ -212,10 +212,7 @@ void GameGraphics::update()
 
         waiting = false;
 
-        game->changeTurn();
-
-        message = "Your turn, " +
-            game->players[game->currentPlayer]->name + "!";
+        message = "Try again!";
     }
 }
 
@@ -225,28 +222,13 @@ void GameGraphics::draw()
 
     // Title
     drawText("MEMORY CARDS", 320.f, 25.f, 35,
-             sf::Color(220, 225, 255));
+        sf::Color(220, 225, 255));
 
     // Player information
     drawText(
-        game->players[0]->name + " : " +
-        to_string(game->players[0]->score) + " pts",
+        game->player->name + " : " +
+        to_string(game->player->score) + " pts",
         100.f, 100.f, 22, sf::Color(100, 200, 255)
-    );
-
-    if (game->nbPlayers == 2)
-    {
-        drawText(
-            game->players[1]->name + " : " +
-            to_string(game->players[1]->score) + " pts",
-            600.f, 100.f, 22, sf::Color(255, 180, 120)
-        );
-    }
-
-    // Current player
-    drawText(
-        "Turn: " + game->players[game->currentPlayer]->name,
-        350.f, 140.f, 20, sf::Color::White
     );
 
     // Board
@@ -263,42 +245,29 @@ void GameGraphics::draw()
 
     // Message
     drawText(message, 250.f, 710.f, 20,
-             sf::Color(220, 220, 240));
+        sf::Color(220, 220, 240));
 
     // Game over
     if (gameOver)
     {
-        window.draw(sf::RectangleShape({ 900.f, 750.f }));
+        sf::RectangleShape overlay({ 900.f, 750.f });
+        overlay.setFillColor(sf::Color(20, 25, 42, 225));
+
+        window.draw(overlay);
 
         drawText("GAME OVER!", 350.f, 280.f, 40,
-                 sf::Color::White);
+            sf::Color::White);
 
-        if (game->nbPlayers == 2)
-        {
-            string result;
+        drawText(
+            "Final score: " + to_string(game->player->score),
+            330.f, 350.f, 30, sf::Color(255, 210, 100)
+        );
 
-            if (game->players[0]->score >
-                game->players[1]->score)
-                result = game->players[0]->name + " WINS!";
-
-            else if (game->players[1]->score >
-                     game->players[0]->score)
-                result = game->players[1]->name + " WINS!";
-
-            else
-                result = "DRAW!";
-
-            drawText(result, 350.f, 350.f, 30,
-                     sf::Color(255, 210, 100));
-        }
-        else
-        {
-            drawText("Congratulations!", 350.f, 350.f, 30,
-                     sf::Color(255, 210, 100));
-        }
+        drawText("Congratulations!",
+            350.f, 410.f, 25, sf::Color::White);
 
         drawText("Close the window to exit.",
-                 300.f, 430.f, 20, sf::Color::White);
+            300.f, 470.f, 20, sf::Color::White);
     }
 
     window.display();
